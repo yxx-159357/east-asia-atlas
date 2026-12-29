@@ -71,13 +71,28 @@ for(const [a,b] of [['嫩江','松花江'],['第二松花江','松花江'],['东
  assert.deepEqual(find(a).l[0].at(-1),find(b).l[0][0],a+' 和 '+b+' 汇流不连续');
 }
 let tiles=0;
-for(const [z,l,r,t,b] of [[3,0,8,0,7],[5,20,32,5,16],[6,50,59,19,27],[7,104,113,43,50]]){
+for(const [z,l,r,t,b] of [[3,0,8,0,7],[4,10,16,3,8],[5,20,32,5,16],[6,50,59,19,27],[7,104,113,43,50]]){
  for(let x=l;x<r;x++)for(let y=t;y<b;y++){
   const name=path.join(__dirname,'..','data','terrain',z+'-'+x+'-'+y+'.webp');
   assert.equal(fs.readFileSync(name).subarray(8,12).toString(),'WEBP',name);tiles++;
  }
 }
 for(const [,file] of fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').matchAll(/(?:src|href)="([^"]+)"/g)){
- if(!file.startsWith('https:'))assert(fs.existsSync(path.join(__dirname,'..',file)),file);
+ if(!file.startsWith('https:'))assert(fs.existsSync(path.join(__dirname,'..',file.split('?')[0])),file);
 }
+// Independently initialize the web overview. Compare identities and exact
+// reference lines with the full-resolution source used in the checks above.
+const vm=require('node:vm');
+const world={};
+world.window=world;
+vm.createContext(world);
+for(const file of ['data/Overview','app/overview','data/Hydro','data/Localities','data/gazetteer','data/sources','data/history','data/actors','data/views','data/Outlines','data/frontiers','app/model']){
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file+'.js'),'utf8'),world,{filename:file+'.js'});
+}
+assert.equal(world.Boundaries[1].length,0,'省界应按需加载');
+const verify=(name,read)=>assert.equal(JSON.stringify(read(world.Atlas))===JSON.stringify(read(Atlas)),true,name+' 与原始数据不一致');
+verify('搜索条目',a=>a.all.map(o=>[o.id,o.k,o.n,o.a,o.p]));
+verify('联览水系',a=>a.networks.map(o=>o.l));
+verify('历史界线',a=>a.frontiers.map(o=>o.l));
+verify('现代界线',a=>a.modernBorders.map(o=>o.l));
 console.log('已通过本地数据检查', {chapters:chapters.length,events:events.length,geography:places.length,networks:networks.length,frontiers:Atlas.frontiers.length,modern:Atlas.modernBorders.length,tiles});

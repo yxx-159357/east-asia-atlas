@@ -18,4 +18,6 @@ jobs:
           for file in app/*.js data/*.js; do node --check "$file"; done
           python3 -m compileall -q tools
       - name: Check local data and shared map links
-        run: node tools/catalogue.cjs
+        run: |
+          node tools/overview.cjs --check
+          node tools/catalogue.cjs

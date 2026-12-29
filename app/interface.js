@@ -14,6 +14,7 @@ const toast=(txt,t=2600)=>{clearTimeout(notification);$('toast').textContent=txt
 const cssActive=(s,on)=>QA(s).forEach(el=>{el.classList.toggle('active',on(el));el.setAttribute('aria-pressed',String(on(el)))});
 function collapse(v){
  state.collapsed=v;$('panel').hidden=v;$('unfold').hidden=!v;
+ if(A.firstMap&&compact())scheduleDraw();
 }
 
 // Notes stay independent of the immutable gazetteer. Imported content is always text.
@@ -370,14 +371,24 @@ function play(){
  if(!uniqueYears().some(t=>t>state.year))setYear(uniqueYears()[0]);
  $('play').innerHTML=icon('pause');$('play').title='暂停';playing=setInterval(()=>step(1),2900);
 }
-$('yearBar').oninput=e=>{stop();setYear(e.target.value)};
+// Coalesce rapid range updates. Always commit the last value on release.
+let yearFrame=0;
+function applySlider(){
+ cancelAnimationFrame(yearFrame);yearFrame=0;
+ if(+$('yearBar').value!==state.year)setYear($('yearBar').value);
+}
+$('yearBar').oninput=()=>{
+ if(playing)stop();
+ if(!yearFrame)yearFrame=requestAnimationFrame(applySlider);
+};
+$('yearBar').onchange=applySlider;
 $('yearBar').onpointermove=e=>{
  const rect=$('timeline').getBoundingClientRect(),[a,b]=periodBounds(),x=val(e.clientX-rect.left,0,rect.width);
  const y=Math.round(a+x/rect.width*(b-a));
  const o=events.find(o=>o.start===y&&fitsEvent(o));
  $('tickHint').textContent=y+' 年'+(o?' · '+o.n:'');$('tickHint').hidden=false;$('tickHint').style.left=val(x,25,rect.width-20)+'px';
 };
-$('yearBar').onpointerleave=()=>{$('tickHint').hidden=true};
+$('yearBar').onpointerleave=$('yearBar').onpointerup=$('yearBar').onpointercancel=()=>{$('tickHint').hidden=true};
 Q('#changeYear form').onsubmit=e=>{e.preventDefault();stop();setYear($('yearInput').value);$('changeYear').hidden=true};
 function yearPicker(){
  const box=$('changeYear');box.hidden=!box.hidden;

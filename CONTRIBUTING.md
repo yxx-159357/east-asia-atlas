@@ -8,7 +8,7 @@
 
 1. 先读[使用与维护](使用与维护.md)，了解各文件的含义。手工资料优先放在 `data/sources.js`、`gazetteer.js`、`history.js`、`actors.js` 或 `frontiers.js`。生成的地理文件请附上来源、许可、版本和处理方法。
 2. 用起止年限定历史记录。注明政权中心、直接统治、军事据点、活动范围与关系的区别。边界存在分歧时，请保留不同判断的依据，允许留白。
-3. 从项目根目录运行 `node tools/catalogue.cjs`。它检查主要河道与汇口、地名别称、年代、参考资料键、地图文件和分享参数。自动检查只覆盖结构与部分既知事实。
+3. 替换源数据后按[重建说明](使用与维护.md)刷新对应概览文件。从项目根目录运行 `node tools/overview.cjs --check` 和 `node tools/catalogue.cjs`。它们检查概览、主要河道与汇口、地名别称、年代、参考资料键、地图文件和分享参数。自动检查只覆盖结构与部分已知事实。
 4. 打开 `index.html`，检查 1636 年首屏、黑龙江水系、1860 年分屏和笔记导入导出。修改界面时同时测试手机竖屏与横屏，特别注意键盘出现后能否保存和切换地点。
 5. 提交前检查文件清单，排除本地路径、笔记、访问凭据和下载缓存。请勿提交书籍正文或未明确允许再分发的底图。
 
@@ -23,6 +23,7 @@
 发布新版本时先在干净的提交上检查，再制作独立离线包。以下命令只打包已提交的运行文件、署名、说明和数据工具。
 
 ```sh
+node tools/overview.cjs --check
 node tools/catalogue.cjs
 git archive --format=zip --prefix=east-asia-atlas/ --output=../east-asia-atlas-offline.zip HEAD -- index.html app data vendor tools LICENSE NOTICE.md 使用与维护.md
 ```

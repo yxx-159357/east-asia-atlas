@@ -7,14 +7,15 @@ Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'1
 // The two views share a static physical map. Moving the divider only changes the clip.
 const modernCanvas=canvas.cloneNode(false),backdrop=document.createElement('canvas');
 modernCanvas.hidden=true;Q('#map').append(modernCanvas);
-const preview=canvas.cloneNode(false);
-preview.hidden=true;canvas.before(preview);
-const previewCtx=preview.getContext('2d',{alpha:false});
-let ctx=canvas.getContext('2d',{alpha:false}),margin=0,backKey='',baseHits=[],tileRevision=0;
-const mainCtx=ctx,modernCtx=modernCanvas.getContext('2d',{alpha:false}),baseCtx=backdrop.getContext('2d',{alpha:false});
+const preview=canvas.cloneNode(false),terrain=canvas.cloneNode(false);
+preview.hidden=true;canvas.before(preview,terrain);
+const previewCtx=preview.getContext('2d',{alpha:false}),terrainCtx=terrain.getContext('2d',{alpha:false});
+let ctx=canvas.getContext('2d'),margin=0,backKey='',baseHits=[],dataRevision=0;
+const mainCtx=ctx,modernCtx=modernCanvas.getContext('2d'),baseCtx=backdrop.getContext('2d');
 let motion=false,settling=0,hoverFrame=0,latestMouse;
 function clipModern(dx=0,scale=1){
  const left=(state.cut*W-dx)/scale+margin;
+ canvas.style.clipPath='inset(0 '+Math.max(0,W+2*margin-left)+'px 0 0)';
  modernCanvas.style.clipPath='inset(0 0 0 '+Math.max(0,left)+'px)';
 }
 const PI=Math.PI,world=262144;
@@ -25,26 +26,33 @@ const mercBounds=(l)=>{
  for(const [a,c] of l){x=Math.min(x,a);r=Math.max(r,a);y=Math.min(y,c);b=Math.max(b,c)}
  return [x,y,r,b];
 };
-function pathShape(lines,close=false){
- const path=new Path2D();const vertices=[];
- for(const line of lines){
-  if(!line.length)continue;
-  const a=line.map(merc);path.moveTo(...a[0]);
-  for(let i=1;i<a.length;i++)path.lineTo(...a[i]);
-  if(close)path.closePath();
-  vertices.push(...a);
+// Bounding rectangles require only the two extremes to be projected. Construct
+// the full path only on first use, including when a previously hidden layer opens.
+function assignShape(g,lines,closed){
+ let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+ for(const line of lines)for(let i=0;i<line.length;i++){
+  const p=line[i];l=Math.min(l,p[0]);r=Math.max(r,p[0]);t=Math.min(t,p[1]);b=Math.max(b,p[1]);
  }
- return {path,box:mercBounds(vertices)};
+ g.box=[...merc([l,b]),...merc([r,t])];g.path=null;g.closed=closed;
+ return g;
 }
-const land=Coasts.map(l=>pathShape([l],true));
-const provincialLines=Boundaries[1].map(l=>pathShape([l]));
-function frontierShape(o){
- if(!o.path)Object.assign(o,pathShape(o.l));
- return o;
+function shape(l,closed=false){return assignShape({l},l,closed)}
+function pathFor(o){
+ if(o.path)return o.path;
+ const path=new Path2D();
+ for(const line of o.l){
+  if(!line.length)continue;
+  const start=merc(line[0]);path.moveTo(start[0],start[1]);
+  for(let i=1;i<line.length;i++){const p=merc(line[i]);path.lineTo(p[0],p[1])}
+  if(o.closed)path.closePath();
+ }
+ o.path=path;return path;
 }
+let land=Coasts.map(l=>shape([l],true)),provincialLines=[];
+function frontierShape(o){return o.box?o:assignShape(o,o.l,false)}
 const waterBodies=places.filter(o=>o.k==='lake'&&o.l);
 const rivers=places.filter(o=>o.k==='river'&&o.l).sort((a,b)=>b.r-a.r);
-for(let o of [...rivers,...waterBodies])Object.assign(o,pathShape(o.l,o.k==='lake'));
+for(const o of [...rivers,...waterBodies])assignShape(o,o.l,o.k==='lake');
 for(let o of all)o.world=merc(o.p);
 const PColors={ming:'#355e78',qing:'#a23f2a',joseon:'#584884',edo:'#275b58',tribe:'#825527',rus:'#5a587a',daur:'#76533b',ryu:'#864542'};
 const uiFont='"Microsoft YaHei","PingFang SC",sans-serif',songFont='"STZhongsong","Songti SC","SimSun",serif';
@@ -60,55 +68,7 @@ function geo(){ctx.setTransform(S*ratio,0,0,S*ratio,(margin-X)*ratio,(margin-Y)*
 function stroke(g,c,w,dash){
  ctx.strokeStyle=c;ctx.lineWidth=w/S;
  if(dash)ctx.setLineDash(dash.map(v=>v/S));
- ctx.stroke(g.path);if(dash)ctx.setLineDash([]);
-}
-const images=new Map(),inView=new Set();
-function imageTile(level,x,y){
- let k=level+'-'+x+'-'+y;
- inView.add(k);
- if(!images.has(k)){
-  const image=new Image();
-  image.onload=()=>{tileRevision++;if(!motion)scheduleDraw()};
-  image.src='data/terrain/'+k+'.webp';
-  images.set(k,image);
- }
- const image=images.get(k);
- return image.complete&&image.naturalWidth>0?image:null;
-}
-const grids=[[3,0,8,0,7],[5,20,32,5,16],[6,50,59,19,27],[7,104,113,43,50]];
-function relief(quick=false){
- inView.clear();
- painter();ctx.fillStyle='#abd0d6';ctx.fillRect(-margin,-margin,W+2*margin,H+2*margin);
- const left=(45+180)/360*world*S-X,top=5/32*world*S-Y;
- const contained=left<=-margin&&top<=-margin&&world*S-X>W+margin&&world*S/2-Y>H+margin;
- if(!state.layers.relief||!contained){
-  geo();ctx.fillStyle='#e7e6cf';
-  for(const g of land)if(intersects(g.box))ctx.fill(g.path,'evenodd');
-  painter();
- }
- if(!state.layers.relief)return;
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality=quick?'low':'medium';
- for(const [level,a,b,c,d] of grids){
-  if(quick&&level>5)continue;
-  if(level===6&&z<4.8||level===7&&z<5.9)continue;
-  const len=world*S/2**level;
-  const global=level===3;
-  if(global&&contained)continue;
-  const xMin=Math.floor((X-margin)/len),xMax=Math.ceil((X+W+margin)/len);
-  for(let x=global?xMin:Math.max(a,xMin);x<(global?xMax:Math.min(b,xMax));x++)
-   for(let y=Math.max(c,Math.floor((Y-margin)/len));y<Math.min(d,Math.ceil((Y+H+margin)/len));y++){
-    const img=imageTile(level,global?(x%8+8)%8:x,y);
-    if(img){
-     const x0=Math.round((x*len-X)*ratio)/ratio,x1=Math.round(((x+1)*len-X)*ratio)/ratio;
-     const y0=Math.round((y*len-Y)*ratio)/ratio,y1=Math.round(((y+1)*len-Y)*ratio)/ratio;
-     ctx.drawImage(img,x0,y0,x1-x0,y1-y0);
-    }
-   }
- }
- if(!quick&&images.size>176)for(const k of images.keys()){
-  if(images.size<=155)break;
-  if(!inView.has(k))images.delete(k);
- }
+ ctx.stroke(pathFor(g));if(dash)ctx.setLineDash([]);
 }
 // Fill only the view behind the scaled surface while the user zooms out.
 // This low-resolution terrain pass carries no labels or picking information.
@@ -143,15 +103,20 @@ function measure(t){
 function label(o,name,x,y,size,color,opt={}){
  if(!name||!onScreen([x,y],60))return;
  const a=(opt.angle||0)*PI/180,space=opt.space||0;
- ctx.font=(opt.weight||'500')+' '+size+'px '+(opt.song?songFont:uiFont);
- const width=measure(name)+space*(name.length-1),h=size*1.18;
+ const font=(opt.weight||'500')+' '+size+'px '+(opt.song?songFont:uiFont);
+ // Ideographic labels use full-width glyphs. Avoid selecting fonts or measuring
+ // each candidate if the position is already occupied.
+ const ideographs=/^[\u3400-\u9fff]+$/.test(name);
+ if(!ideographs)ctx.font=font;
+ const width=(ideographs?name.length*size:measure(name))+space*(name.length-1),h=size*1.18;
  if(!addbox(x,y,width,h,a,opt.force,opt.pad))return false;
+ if(ideographs)ctx.font=font;
  ctx.save();ctx.translate(x,y);ctx.rotate(a);
  ctx.fillStyle=color;ctx.strokeStyle=opt.halo||'#ffffefdc';ctx.lineWidth=opt.stroke||3;
  const ink=(t,px)=>{ctx.strokeText(t,px,1);ctx.fillText(t,px,1)};
  if(space>0){
   let start=-width/2;
-  for(let s of name){const d=measure(s);ink(s,start+d/2);start+=d+space}
+  for(let s of name){const d=ideographs?size:measure(s);ink(s,start+d/2);start+=d+space}
  }else ink(name,0);
  ctx.restore();squareHit(o,x,y,width+6,h+5,a);return true;
 }
@@ -170,11 +135,11 @@ function pointName(o,t,x,y,size=13,c='#283b32',opts={}){
 }
 function highlight(o){
  if(!o)return;
- if(o.labelArea&&!o.zone)o.zone=pathShape(o.labelArea,true);
- if(o.path||o.zone){
-  let g=o.path?o:o.zone;geo();
+ if(o.labelArea&&!o.zone)o.zone=shape(o.labelArea,true);
+ if(o.l||o.zone){
+  let g=o.l?o:o.zone;geo();
   if(o.k==='river'){stroke(o,'#fffbe8f2',6.5);stroke(o,'#006a9b',3.8)}
-  else{ctx.fillStyle=o.zone?'#b269242e':'#519cbb9c';ctx.fill(g.path,'evenodd');stroke(g,o.zone?'#885523':'#225b7f',2,o.zone?[5,5]:null)}
+  else{ctx.fillStyle=o.zone?'#b269242e':'#519cbb9c';ctx.fill(pathFor(g),'evenodd');stroke(g,o.zone?'#885523':'#225b7f',2,o.zone?[5,5]:null)}
   painter();
  }
 }
@@ -184,7 +149,7 @@ function base(){
  for(const g of land)if(intersects(g.box))stroke(g,'#658e81ae',z<5?.55:.85);
  if(state.layers.lakes)for(let o of waterBodies){
   if(!intersects(o.box))continue;
-  ctx.fillStyle='#90bfcb';ctx.fill(o.path,'evenodd');stroke(o,'#578f9eb3',.8);lineHit(o,6,true);
+  ctx.fillStyle='#90bfcb';ctx.fill(pathFor(o),'evenodd');stroke(o,'#578f9eb3',.8);lineHit(o,6,true);
  }
  if(state.layers.rivers)for(let o of rivers){
   if(!intersects(o.box)||o.r>5&&z<3.65||o.r>7&&z<4.55)continue;
@@ -454,7 +419,7 @@ function selection(modern){
 function annotations(modern){
  modernSide=modern;
  ctx=modern?modernCtx:mainCtx;
- ctx.resetTransform();ctx.drawImage(backdrop,0,0);
+ ctx.resetTransform();ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.drawImage(backdrop,0,0);
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineCap='round';
  ctx.save();painter();
  blocks=[];
@@ -503,6 +468,7 @@ const timeBreaks=[...new Set([
  1550,1649,1658,1683,1688,1690,1858,1860
 ])].sort((a,b)=>a-b);
 const historySurface={key:null,hits:[]},todaySurface={key:null,hits:[]};
+let basePainted=false;
 function paintSurface(cache,modern,key){
  if(cache.key===key){
   for(const h of cache.hits)hitList.push(h);
@@ -520,7 +486,8 @@ function draw(){
  const w=W+margin*2,h=H+margin*2,compare=state.mode==='compare';
  ratio=Math.min(2,window.devicePixelRatio||1,Math.max(1,Math.sqrt(5300000/(w*h))));
  modernCanvas.hidden=!compare;
- for(const c of [backdrop,canvas,modernCanvas]){
+ if(!compare)canvas.style.clipPath='none';
+ for(const c of [terrain,backdrop,canvas,modernCanvas]){
   if(c===modernCanvas&&!compare){
    if(c.width>1){c.width=c.height=1;todaySurface.key=null;todaySurface.hits=[]}
    continue;
@@ -533,16 +500,24 @@ function draw(){
  z=map.getZoom();S=2**(z-10);
  const offset=map.getPixelBounds().min;X=offset.x;Y=offset.y;
  vbox=[(X-margin)/S,(Y-margin)/S,(X+W+margin)/S,(Y+H+margin)/S];
- const key=[W,H,margin,ratio,z,X,Y,tileRevision,state.layers.relief,state.layers.lakes,state.layers.rivers].join('/');
+ const key=[W,H,margin,ratio,z,X,Y,dataRevision,state.layers.relief,state.layers.lakes,state.layers.rivers].join('/');
  if(backKey!==key){
-  ctx=baseCtx;hitList=[];modernSide=false;
-  relief();base();baseHits=hitList;backKey=key;
+  ctx=terrainCtx;relief();
+  ctx=baseCtx;ctx.resetTransform();ctx.clearRect(0,0,backdrop.width,backdrop.height);
+  hitList=[];modernSide=false;base();baseHits=hitList;backKey=key;
  }
  hitList=baseHits.slice();
+ // Make the physical map available first. Yield a frame before the first
+ // font rasterization so touch input can be processed on slower devices.
+ if(!basePainted){
+  basePainted=true;
+  ctx=mainCtx;ctx.drawImage(backdrop,0,0);
+  scheduleDraw();return;
+ }
  const legend=Q('#legend');
  const notes=state.layers.notes?state.notes.filter(n=>near(n)).map(n=>[n.id,n.n,...n.p]):[];
  const shared=JSON.stringify([key,state.mode,state.layers,notes,state.sel?.id,state.sel?.p,state.sel?.n,
-   Q('#stage').classList.contains('reading'),legend.offsetLeft,!!legend.offsetWidth]);
+   Q('#stage').classList.contains('reading'),state.collapsed,legend.offsetLeft,!!legend.offsetWidth]);
  paintSurface(historySurface,false,shared+'/'+legend.offsetWidth+'/'+state.filter+'/'+timeBreaks.findIndex(t=>t>state.year));
  if(compare){clipModern();paintSurface(todaySurface,true,shared)}
  ctx=mainCtx;
@@ -552,6 +527,7 @@ function draw(){
  if(scale.textContent!==dist+' km')scale.innerHTML='<b>'+dist+' km</b>';
  Q('#coord').textContent=posText([map.getCenter().lng,map.getCenter().lat]);
  Q('[data-action="in"]').disabled=z>=map.getMaxZoom();Q('[data-action="out"]').disabled=z<=map.getMinZoom();
+ firstMap();pumpTiles();requestDetails();
 }
 function scheduleDraw(){if(!frame)frame=requestAnimationFrame(draw)}
 // Reuse the padded canvas through a gesture. Repaint at its edge and after the gesture.
@@ -567,7 +543,7 @@ function moveSurface(){
  if(k>2.65||k<.39||outside&&k>=1){scheduleDraw();return}
  if(outside)previewTerrain(origin);
  const transform='translate3d('+(dx+margin*(1-k))+'px,'+(dy+margin*(1-k))+'px,0) scale('+k+')';
- canvas.style.transform=transform;
+ terrain.style.transform=canvas.style.transform=transform;
  if(state.mode==='compare'){modernCanvas.style.transform=transform;clipModern(dx,k)}
 }
 function hitNow(p){

@@ -10,10 +10,24 @@
 <title>发现东亚 · 历史地理图谱</title>
 <link rel="icon" href="app/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="app/styles.css">
+<link rel="stylesheet" href="app/styles.css?v=110">
 <link rel="stylesheet" href="app/mobile.css">
 </head>
 <body>
+<div id="loading" role="status" aria-live="polite"><span>正在加载东亚地图…</span><button type="button" hidden>重试</button></div>
+<script>
+// Keep a working retry control even if a required script fails to download.
+(() => {
+ const label=document.querySelector('#loading span'),button=label.nextElementSibling;
+ button.onclick=()=>location.reload();
+ const failed=e=>{
+  if(window.Atlas?.firstMap||e.target!==window&&e.target.tagName!=='SCRIPT')return;
+  label.textContent='地图加载中断，请检查网络或离线文件。';button.hidden=false;
+ };
+ window.addEventListener('error',failed,true);
+ setTimeout(()=>{if(!window.Atlas?.firstMap&&button.hidden){label.textContent='地图还在加载，请稍候。';button.hidden=false}},12000);
+})();
+</script>
 <header>
  <div class="brand"><img src="app/mark.svg" alt=""><strong>发现东亚</strong><span>历史地理图谱</span></div>
  <nav aria-label="查看模式">
@@ -87,11 +101,12 @@
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 <noscript>请使用启用了 JavaScript 的浏览器打开图谱。</noscript>
 <script src="vendor/leaflet.js"></script>
-<script src="data/Coasts.js"></script><script src="data/Boundaries.js"></script>
-<script src="data/Physical.js"></script><script src="data/Hydro.js"></script>
+<script src="data/Overview.js"></script><script src="app/overview.js"></script>
+<script src="data/Hydro.js"></script>
 <script src="data/Localities.js"></script><script src="data/gazetteer.js"></script>
 <script src="data/sources.js"></script><script src="data/history.js"></script><script src="data/actors.js"></script>
 <script src="data/views.js"></script><script src="data/Outlines.js"></script><script src="data/frontiers.js"></script>
-<script src="app/model.js"></script><script src="app/share.js"></script><script src="app/icons.js"></script>
-<script src="app/cartography.js"></script><script src="app/interface.js"></script>
+<script src="app/model.js?v=110"></script><script src="app/share.js"></script><script src="app/icons.js"></script>
+<script src="app/terrain.js"></script><script src="app/detail.js"></script>
+<script src="app/cartography.js?v=110"></script><script src="app/interface.js?v=110"></script>
 </body></html>

@@ -37,6 +37,9 @@ nav .active:after{content:"";position:absolute;bottom:0;height:3px;left:7px;righ
 main{position:relative;isolation:isolate;min-height:0;overflow:hidden}
 #map{position:absolute;inset:0;z-index:0;background:#accdd1;font-family:var(--ui);outline:none;overflow:hidden}
 #map canvas{pointer-events:none}
+#loading{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:10px;background:var(--ivory);box-shadow:0 3px 16px #27454329;padding:12px 17px;font-size:14px;color:var(--ink);z-index:55;width:max-content;max-width:92vw;pointer-events:none}
+#loading.ready{top:auto;bottom:calc(var(--foot) + 24px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;padding:7px 13px}
+#loading button{pointer-events:auto;font-weight:600;margin-left:8px;color:var(--teal);min-height:30px;padding:0 6px;text-decoration:underline}
 #map.picking{cursor:crosshair!important}
 #map.hover{cursor:pointer}
 .surface{background:#fffefafc;border:1px solid #4b57431a;border-radius:13px;box-shadow:0 3px 14px #2538201c,0 1px 3px #25382012}

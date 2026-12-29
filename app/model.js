@@ -13,7 +13,11 @@ const simple={鹿兒島:'鹿儿岛',臺灣:'台湾岛',天山山脈:'天山山�
 // Group continuous multi-name source records only where the identity is established.
 const sameCourse=new Set(['伊希姆河','鄂畢河','小葉尼塞伊河','怒江','伊洛瓦底江','安加拉河','额尔齐斯河','布拉马普特拉河']);
 const seen=new Map();
-const physicalFeatures=Physical.filter(o=>{
+const sourceGroups=new Map();
+const physicalFeatures=Physical.filter((o,index)=>{
+ const target=seen.get(o.n);
+ if(o.k==='river'&&target)sourceGroups.get(target).push(index);
+ else if(o.l)sourceGroups.set(o,[index]);
  if(o.k!=='river'||!sameCourse.has(o.n))return true;
  if(!seen.has(o.n)){seen.set(o.n,o);return true}
  const first=seen.get(o.n);first.l.push(...o.l);first.a=[...new Set([...first.a,...o.a])];return false;
@@ -91,8 +95,12 @@ const all=A.all=[...places,...events,...actors,...ties,...networks,...regions,..
 const byID=A.byID=new Map();
 function register(o,i){
  o.id=o.id||'geo'+i;
- o.index=[o.n,o.modern,...(o.a||[]),o.people,o.area,...(o.past||[]).map(c=>c[2])].filter(Boolean).map(normalize);
+ // Most users pan and read before searching. Build each alias list only once.
+ if(o.k==='note')o.index=searchTerms(o);
  byID.set(o.id,o);
+}
+function searchTerms(o){
+ return [o.n,o.modern,...(o.a||[]),o.people,o.area,...(o.past||[]).map(c=>c[2])].filter(Boolean).map(normalize);
 }
 all.forEach(register);
 const seek=(q,limit=32)=>{
@@ -102,6 +110,7 @@ const seek=(q,limit=32)=>{
   if(!o.n)continue;
   if(o.k==='border'&&o.style==='extent'&&!near(o))continue;
   let score=0;
+  o.index??=searchTerms(o);
   for(const [i,n] of o.index.entries()){
    if(n===term)score=Math.max(score,i===0?120:110);
    else if(n.startsWith(term))score=Math.max(score,i===0?88:78);
