@@ -1,0 +1,32 @@
+'use strict';
+const P={
+ share:'M8 11 16 6M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ map:'m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16',
+ split:'M12 2v20 M8 5H4Q2 5 2 7v10q0 2 2 2h4m8-14h4q2 0 2 2v10q0 2-2 2h-4',
+ note:'M7 3h11q2 0 2 2v14q0 2-2 2H7q-2 0-2-2V5q0-2 2-2zM3 8h4m-4 4h4m-4 4h4m3-8h6m-6 4h4',
+ database:'M4 6a8 3.3 0 1 0 16 0A8 3.3 0 1 0 4 6M4 6v12a8 3.3 0 0 0 16 0V6M4 12a8 3.3 0 0 0 16 0',
+ help:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M9.4 9a2.7 2.7 0 1 1 4.4 2c-1.25.9-1.8 1.1-1.8 2.6m0 3h.01',
+ full:'M3 9V4q0-1 1-1h5m6 0h5q1 0 1 1v5m0 6v5q0 1-1 1h-5m-6 0H4q-1 0-1-1v-5',
+ shrink:'M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3',
+ drag:'m8 8-4 4 4 4m8-8 4 4-4 4',
+ search:'M18 10.5a7.5 7.5 0 1 0-15 0 7.5 7.5 0 1 0 15 0M16 16l5 5',
+ book:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+ history:'M3 4v5h5m-5 0a9 9 0 1 1 .4 7M12 7v5l3.5 2',
+ leftpanel:'M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1zM9 4v16m7-11-3 3 3 3',
+ layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ home:'M12 2v4m0 12v4M2 12h4m12 0h4m-2 0a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ plus:'M4 12h16M12 4v16',minus:'M4 12h16',x:'m6 6 12 12M6 18 18 6', down:'m6 9 6 6 6-6',right:'m9 6 6 6-6 6',back:'M20 12H4m7-7-7 7 7 7',
+ pen:'M12 4H5q-2 0-2 2v13q0 2 2 2h13q2 0 2-2v-6M10 15l1-4 8-8q1-1 2 0l1 1q1 1 0 2l-8 8-4 1zM17 5l3 3',
+ prev:'M5 5v14M19 5 9 12l10 7z',next:'M19 5v14M5 5l10 7-10 7z',play:'M6 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',
+ pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0m-5.3 0a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 1 1 5.4 0',
+ water:'M2 7q2-2 5 0t5 0 5 0 5 0M2 12q2-2 5 0t5 0 5 0 5 0M2 17q2-2 5 0t5 0 5 0 5 0',
+ mount:'m2 19 8-15 5 9 3-5 5 11zM7 10l3 2 2-2',
+ external:'M14 4h6v6m0-6L10 14m0-9H5q-1 0-1 1v13q0 1 1 1h13q1 0 1-1v-5',
+ flag:'M5 22V4q3-2 7 0t8 0v10q-4 2-8 0t-7 0',
+ download:'M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5',upload:'M12 15V3m-5 5 5-5 5 5M3 15v5h18v-5',
+ expand:'M3 9h18M3 15h18M6 6 3 9l3 3m12 0 3 3-3 3',
+ arrow:'M4 12h16m-6-6 6 6-6 6',check:'m4 12 5 5L20 6',
+ info:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M12 11v6m0-10v.4',
+};
+function icon(name,size=18){return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="${['play','pause'].includes(name)?'currentColor':'none'}" aria-hidden="true"><path d="${P[name]||P.pin}"/></svg>`}
+QA('[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon));

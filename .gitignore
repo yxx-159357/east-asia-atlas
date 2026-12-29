@@ -1,0 +1,26 @@
+# Local notes, drafts, private credentials and copies
+*.json
+!tools/inputs.json
+*.jsonl
+*.zip
+*.bak
+*.log
+.env*
+*.pem
+*.key
+*.token
+notes/
+backups/
+work/
+github-login/
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+tools/cache/
+tools/rebuilt/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

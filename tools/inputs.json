@@ -1,0 +1,78 @@
+{
+  "natural_earth": {
+    "lakes.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_lakes.zip",
+    "land.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_land.zip",
+    "geography_regions_polys.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_geography_regions_polys.zip",
+    "geography_marine_polys.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_geography_marine_polys.zip",
+    "admin_0_boundary_lines_land.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_boundary_lines_land.zip",
+    "admin_1_states_provinces_lines.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_1_states_provinces_lines.zip",
+    "populated_places.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places.zip",
+    "admin_1_states_provinces.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_1_states_provinces.zip",
+    "rl.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_rivers_lake_centerlines.zip"
+  },
+  "waterwaymap": {
+    "amur": "https://waterwaymap.org/river/%D0%90%D0%BC%D1%83%D1%80%20%E9%BB%91%E9%BE%99%E6%B1%9F%20000295059811/",
+    "song": "https://waterwaymap.org/river/%E6%9D%BE%E8%8A%B1%E6%B1%9F%20000304728411/",
+    "nen": "https://waterwaymap.org/river/%E5%AB%A9%E6%B1%9F%20000273580230/",
+    "zeya": "https://waterwaymap.org/river/%D0%97%D0%B5%D1%8F%20000278379965/",
+    "yalu": "https://waterwaymap.org/river/%E9%B8%AD%E7%BB%BF%E6%B1%9F%20%EC%95%95%EB%A1%9D%EA%B0%95%20000273589260/",
+    "tumen": "https://waterwaymap.org/river/%E5%9B%BE%E9%97%A8%E6%B1%9F%20/%20%EB%91%90%EB%A7%8C%EA%B0%95%20000310549661/",
+    "liao": "https://waterwaymap.org/river/%E8%BE%BD%E6%B2%B3%20000339835220/",
+    "xiliao": "https://waterwaymap.org/river/%E8%A5%BF%E8%BE%BD%E6%B2%B3%20000635208200/",
+    "dongliao": "https://waterwaymap.org/river/%E4%B8%9C%E8%BE%BD%E6%B2%B3%20000339808103/",
+    "mudan": "https://waterwaymap.org/river/%E7%89%A1%E4%B8%B9%E6%B1%9F%20000334292634/",
+    "er": "https://waterwaymap.org/river/%E4%BA%8C%E9%81%93%E6%9D%BE%E8%8A%B1%E6%B1%9F%20000715795304/",
+    "erba": "https://waterwaymap.org/river/%E4%BA%8C%E9%81%93%E7%99%BD%E6%B2%B3%20000715800333/",
+    "tou": "https://waterwaymap.org/river/%E5%A4%B4%E9%81%93%E6%9D%BE%E8%8A%B1%E6%B1%9F%20000715795474/",
+    "hulan": "https://waterwaymap.org/river/%E5%91%BC%E5%85%B0%E6%B2%B3%20000665785446/",
+    "shilka": "https://waterwaymap.org/river/%D0%A8%D0%B8%D0%BB%D0%BA%D0%B0%20000278293766/",
+    "onon": "https://waterwaymap.org/river/%D0%9E%D0%BD%D0%BE%D0%BD%20000278294729/",
+    "daliao": "https://waterwaymap.org/river/Daliao%20000635153164/",
+    "taizi": "https://waterwaymap.org/river/%E5%A4%AA%E5%AD%90%E6%B2%B3%20000634801855/",
+    "suzi": "https://waterwaymap.org/river/%E8%8B%8F%E5%AD%90%E6%B2%B3%20000634799816/",
+    "hun": "https://waterwaymap.org/river/%E6%B5%91%E6%B2%B3%20000343463677/",
+    "hunjiang": "https://waterwaymap.org/river/%E6%B5%91%E6%B1%9F%20000273589260/",
+    "huma": "https://waterwaymap.org/river/%E5%91%BC%E7%8E%9B%E6%B2%B3%20000304791104/",
+    "bureya": "https://waterwaymap.org/river/%D0%91%D1%83%D1%80%D0%B5%D1%8F%20000304756405/",
+    "gan": "https://waterwaymap.org/river/%E7%94%98%E6%B2%B3%20000427530646/",
+    "muling": "https://waterwaymap.org/river/%E7%A9%86%E6%A3%B1%E6%B2%B3%20000469089756/",
+    "tao": "https://waterwaymap.org/river/%E6%B4%AE%E5%84%BF%E6%B2%B3%20000678546514/",
+    "lalin": "https://waterwaymap.org/river/%E6%8B%89%E6%9E%97%E6%B2%B3%20000334323273/",
+    "huifa": "https://waterwaymap.org/river/%E8%BE%89%E5%8F%91%E6%B2%B3%20000469293469/",
+    "naoli": "https://waterwaymap.org/river/%E6%8C%A0%E5%8A%9B%E6%B2%B3%20000304730466/",
+    "gaya": "https://waterwaymap.org/river/%E5%98%8E%E5%91%80%E6%B2%B3%20000339863407/",
+    "tumen2": "https://waterwaymap.org/river/%EB%91%90%EB%A7%8C%EA%B0%95%20%E5%9B%BE%E4%BB%AC%E6%B1%9F%20000310552304/",
+    "tumen3": "https://waterwaymap.org/river/%EB%91%90%EB%A7%8C%EA%B0%95%20000310552306/"
+  },
+  "dem": "https://s3.amazonaws.com/elevation-tiles-prod/geotiff/{z}/{x}/{y}.tif",
+  "grid": [
+    [
+      5,
+      20,
+      32,
+      5,
+      16
+    ],
+    [
+      6,
+      50,
+      59,
+      19,
+      27
+    ],
+    [
+      7,
+      104,
+      113,
+      43,
+      50
+    ],
+    [
+      3,
+      0,
+      8,
+      0,
+      7
+    ]
+  ]
+}
